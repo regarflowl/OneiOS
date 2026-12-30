@@ -1,18 +1,31 @@
-# Galaxy S21 Ultra 5G Snapdragon (SM8350) Prebuilt Runtime Patch
+# Galaxy S21 Ultra 5G Snapdragon (SM8350) Prebuilt Runtime
 
-Prebuilt ARM64 binaries for Samsung Galaxy S21 Ultra 5G (`SM-G998U/U1/W/0`, `p3q`, `SM8350` / Adreno 660, Android 15):
+Patched ARM64 binaries for Samsung Galaxy S21 Ultra 5G (`SM-G998U/U1/W/0`, `p3q`, `SM8350` / Adreno 660).
+Tested on `SM-G998U1` (Android 15, iOS 27.3 `24C69`, `dfroot-s21` temproot).
 
-- `xnuhost-s21u` — defaults `TU_DEBUG=sysmem` on `SM8350` (fixes 120 Hz Home Screen glitches), prefers `/sys/class/camera/flash/rear_flash` when `torch-sec1` is present, disables under-display TMD4912 ALS on `SM-G998*`.
-- `oneios-camera-s21u` & `camctl-s21u` — adds `vendor.display.config@2.0::IDisplayConfig/default` HIDL stand-in and clamps missing `CONTROL_ZOOM_RATIO_RANGE` to `1.0..=100.0`.
+## Fixed / working
 
-## Usage (on device, from One UI)
+- 120 Hz Home Screen without black-box glitches (`TU_DEBUG=sysmem` default on `SM8350`, UBWC kept on)
+- Rear flashlight ON/OFF (uses `/sys/class/camera/flash/rear_flash` when `torch-sec1` is present)
+- Backlight oscillation stopped (host ALS forwarding disabled on `SM-G998*`)
+- Front & rear photo camera and wide/ultrawide switching (`IDisplayConfig@2.0` HIDL stand-in + zoom clamped to `1.0..=100.0` for Samsung TsAwb HAL)
+- Front video
+- Wi-Fi (WPA2) and in-place return to One UI (hold Vol Up + Vol Down for 3s)
+
+## Not fixed / known issues
+
+- Rear video is black (`oneios-camera` streams `1920x1080@30 NV12`, but `cameracaptured` renders 0 GPU frames; guest ISP/V54 issue)
+- Screen dims in Camera Video mode (iOS HDR/EDR viewfinder scaling on an SDR panel; Android backlight sysfs does not change)
+- App Store / iTunes Store placeholder icons (upstream iOS 27.3 limitation)
+
+## Install (from One UI)
 
 1. Stage the stock OneiOS runtime in `/data/local/tmp/oneios/runtime/` first.
 2. Copy this folder to the phone and run:
    ```sh
    su -c "sh /path/to/prebuilt/s21u/install-s21u.sh"
    ```
-3. Boot directly via `oneios_switch.sh` (do **not** tap Boot in the OneiOS app or it will re-extract stock binaries):
+3. Boot directly via `oneios_switch.sh` (do not tap Boot in the OneiOS app or it will re-extract stock binaries):
    ```sh
    su -c "runcon u:r:ksu:s0 /system/bin/sh /data/local/tmp/oneios/oneios_switch.sh"
    ```
